@@ -1,0 +1,14 @@
+
+steps:
+  - bash: |
+      set -euo pipefail
+
+      docker run --rm \
+        -v "$(Build.SourcesDirectory):/repo" \
+        aquasec/trivy:latest \
+        config \
+        --severity HIGH,CRITICAL \
+        --exit-code 1 \
+        /repo/terraform/frontend/Parents_Modules
+    displayName: Trivy Terraform IaC Security Scan
+

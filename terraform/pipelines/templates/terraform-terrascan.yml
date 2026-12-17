@@ -1,0 +1,13 @@
+
+steps:
+  - bash: |
+      set -euo pipefail
+
+      docker run --rm \
+        -v "$(Build.SourcesDirectory):/repo" \
+        tenable/terrascan:latest \
+        scan \
+        -i terraform \
+        -d /repo/terraform/frontend/Parents_Modules \
+        -s high
+    displayName: Terrascan Terraform Security Scan

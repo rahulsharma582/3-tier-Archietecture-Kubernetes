@@ -1,0 +1,47 @@
+
+steps:
+  - bash: |
+      set -euo pipefail
+
+      curl -fsSL https://raw.githubusercontent.com/infracost/infracost/master/scripts/install.sh | sh
+
+      terraform show -json frontend.tfplan > tfplan.json
+
+      infracost breakdown \
+        --path tfplan.json \
+        --format json \
+        --out-file infracost.json
+
+      python3 - <<'PY'
+      import json
+      import os
+      from decimal import Decimal
+
+      with open("infracost.json") as f:
+          report = json.load(f)
+
+      cost = report.get("totalMonthlyCost")
+
+      if cost is None:
+          raise SystemExit("FAIL: Monthly cost estimate unavailable.")
+
+      monthly_cost = Decimal(str(cost))
+      budget = Decimal("200")
+
+      print(f"Estimated monthly cost: ${monthly_cost}")
+      print(f"Monthly budget: ${budget}")
+
+      if monthly_cost > budget:
+          raise SystemExit("FAIL: Monthly budget exceeded.")
+
+      print("PASS: Monthly budget gate passed.")
+      PY
+
+    displayName: Infracost Monthly Budget Gate
+    workingDirectory: $(terraformWorkingDirectory)
+    env:
+      INFRACOST_API_KEY: $(INFRACOST_API_KEY)
+
+  - publish: $(terraformWorkingDirectory)/infracost.json
+    artifact: terraform-cost-report
+    displayName: Publish Infracost Cost Report

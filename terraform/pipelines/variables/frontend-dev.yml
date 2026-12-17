@@ -1,0 +1,16 @@
+
+variables:
+  - name: environmentName
+    value: dev
+
+  - name: terraformVersion
+    value: '1.9.8'
+
+  - name: terraformWorkingDirectory
+    value: 'terraform/frontend/Parents_Modules'
+
+  - name: terraformVarFile
+    value: 'terraform.tfvars'
+
+  - name: azureServiceConnection
+    value: 'YOUR-AZURE-SERVICE-CONNECTION'

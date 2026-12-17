@@ -1,0 +1,8 @@
+
+steps:
+  - task: PublishPipelineArtifact@1
+    displayName: Publish Terraform Plan
+    inputs:
+      targetPath: '$(terraformWorkingDirectory)/frontend.tfplan'
+      artifact: terraform-frontend-plan
+      publishLocation: pipeline

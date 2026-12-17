@@ -1,0 +1,15 @@
+
+steps:
+  - bash: |
+      set -euo pipefail
+
+      python3 -m pip install --user --break-system-packages checkov
+
+      export PATH="$HOME/.local/bin:$PATH"
+
+      checkov \
+        --directory "$(Build.SourcesDirectory)/terraform/frontend/Parents_Modules" \
+        --framework terraform \
+        --hard-fail-on HIGH,CRITICAL
+    displayName: Checkov Terraform Security Scan
+

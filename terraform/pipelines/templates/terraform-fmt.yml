@@ -1,0 +1,6 @@
+
+steps:
+  - bash: |
+      terraform fmt -check -recursive .
+    displayName: Terraform Format Check
+    workingDirectory: $(terraformWorkingDirectory)

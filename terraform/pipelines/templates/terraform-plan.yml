@@ -1,0 +1,11 @@
+
+steps:
+  - task: TerraformTaskV4@4
+    displayName: Terraform Plan
+    inputs:
+      provider: azurerm
+      command: plan
+      workingDirectory: $(terraformWorkingDirectory)
+      environmentServiceNameAzureRM: $(azureServiceConnection)
+      commandOptions: '-var-file=terraform.tfvars -out=frontend.tfplan'
+

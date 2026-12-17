@@ -1,0 +1,82 @@
+
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - template: terraform/pipelines/variables/frontend-dev.yml
+
+stages:
+
+  # STAGE 1: Parallel Scanning and Security
+  - stage: Security_Scanning
+    displayName: Parallel Security Scanning
+
+    jobs:
+      - job: TFLint
+        displayName: TFLint Scan
+        steps:
+          - checkout: self
+          - template: terraform/pipelines/templates/terraform-tflint.yml
+
+      - job: Trivy
+        displayName: Trivy Scan
+        steps:
+          - checkout: self
+          - template: terraform/pipelines/templates/terraform-trivy.yml
+
+      - job: Checkov
+        displayName: Checkov Scan
+        steps:
+          - checkout: self
+          - template: terraform/pipelines/templates/terraform-checkov.yml
+
+      - job: Terrascan
+        displayName: Terrascan Scan
+        steps:
+          - checkout: self
+          - template: terraform/pipelines/templates/terraform-terrascan.yml
+
+  # STAGE 2: Terraform Plan
+  - stage: Terraform_Plan
+    displayName: Terraform Validate and Plan
+    dependsOn: Security_Scanning
+    condition: succeeded()
+
+    jobs:
+      - job: Terraform
+        displayName: Terraform Plan
+
+        steps:
+          - checkout: self
+
+          - template: terraform/pipelines/templates/terraform-install.yml
+          - template: terraform/pipelines/templates/terraform-fmt.yml
+          - template: terraform/pipelines/templates/terraform-init.yml
+          - template: terraform/pipelines/templates/terraform-validate.yml
+          - template: terraform/pipelines/templates/terraform-plan.yml
+          - template: terraform/pipelines/templates/terraform-publish.yml
+
+  # STAGE 3: Cost Gate
+  - stage: Cost_Analysis
+    displayName: Infracost Budget Gate
+    dependsOn: Terraform_Plan
+    condition: succeeded()
+
+    jobs:
+      - job: Infracost
+        displayName: Infracost Monthly Budget Check
+
+        steps:
+          - checkout: self
+
+          - template: terraform/pipelines/templates/terraform-install.yml
+
+          - task: DownloadPipelineArtifact@2
+            displayName: Download Terraform Plan
+            inputs:
+              artifact: terraform-frontend-plan
+              path: $(terraformWorkingDirectory)
+
+          - template: terraform/pipelines/templates/terraform-infracost.yml
